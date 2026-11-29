@@ -13,7 +13,56 @@ import 'directory_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'dart:async';
+
+// Shared singular/plural normalization for WhosWho searches.
+String normalizeSearchWord(String word) {
+  word = word.trim().toLowerCase();
+
+  const irregulars = {
+    'people': 'person',
+    'men': 'man',
+    'women': 'woman',
+    'children': 'child',
+    'teeth': 'tooth',
+    'feet': 'foot',
+    'mice': 'mouse',
+    'geese': 'goose',
+  };
+
+  if (irregulars.containsKey(word)) {
+    return irregulars[word]!;
+  }
+
+  if (word == 'companies') return 'company';
+
+  if (word.endsWith('ies') && word.length > 3) {
+    return '${word.substring(0, word.length - 3)}y';
+  }
+
+  if (word.endsWith('sses') && word.length > 4) {
+    return word.substring(0, word.length - 2);
+  }
+
+  if (word.endsWith('es') &&
+      word.length > 3 &&
+      (word.endsWith('ches') ||
+          word.endsWith('shes') ||
+          word.endsWith('xes') ||
+          word.endsWith('zes'))) {
+    return word.substring(0, word.length - 2);
+  }
+
+  if (word.endsWith('s') &&
+      !word.endsWith('ss') &&
+      word.length > 1) {
+    return word.substring(0, word.length - 1);
+  }
+
+  return word;
+}
+
 void main() async {
+
   WidgetsFlutterBinding.ensureInitialized();
 
   await Firebase.initializeApp(
@@ -150,7 +199,12 @@ class _WelcomePageState extends State<WelcomePage> {
         final item = part.trim();
 
         if (item.isNotEmpty &&
-            item.toLowerCase().startsWith(query)) {
+            (item.toLowerCase().startsWith(query) ||
+                item.toLowerCase().split(RegExp(r'[^a-z0-9]+')).any(
+                      (word) =>
+                  normalizeSearchWord(word) ==
+                      normalizeSearchWord(query),
+                ))) {
           suggestions.add(item);
         }
       }
