@@ -41,6 +41,7 @@ dependencies:
   shared_preferences: ^2.5.6
   image_picker: ^1.2.4
   in_app_update: ^5.0.0
+  google_sign_in: 7.2.0
 
 dev_dependencies:
   flutter_test:
@@ -101,7 +102,7 @@ flutter_launcher_icons:
   image_path: "assets/whoswho_launcher_icon_final.png"
   min_sdk_android: 21
   adaptive_icon_foreground: "assets/whoswho_adaptive_foreground.png"
-  adaptive_icon_background: "#172B55"
+  adaptive_icon_background: "#087BFF"
   adaptive_icon_foreground_inset: 25
 
 

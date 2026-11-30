@@ -12,7 +12,52 @@
           "package_name": "co.ke.aribaproductions.whoswho"
         }
       },
-      "oauth_client": [],
+      "oauth_client": [
+        {
+          "client_id": "563686340142-4gchqbscanvnqdglh6h29oecbee0jid3.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "co.ke.aribaproductions.whoswho",
+            "certificate_hash": "38b4f966793ca8609c478921612ea72c8e694ec6"
+          }
+        },
+        {
+          "client_id": "563686340142-j2lojmm90911h87kp61qvus6nrqccs60.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "co.ke.aribaproductions.whoswho",
+            "certificate_hash": "5f4ba89ad45cedb42531506333fb4088231566c0"
+          }
+        },
+        {
+          "client_id": "563686340142-jdn1cfr7991f2nq6peh5fl7je3c03tis.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "co.ke.aribaproductions.whoswho",
+            "certificate_hash": "35b5d8db0ffb76fd766c73997bfbf169741a9bf0"
+          }
+        },
+        {
+          "client_id": "563686340142-pjqurropt1ns5chcgl5tjgg5qqju3epj.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "co.ke.aribaproductions.whoswho",
+            "certificate_hash": "eaab3b940048f4d9d5952c32b887c70a7d54b8e9"
+          }
+        },
+        {
+          "client_id": "563686340142-trdi3pfortg57cd95cn5b8sg52hj03lp.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "co.ke.aribaproductions.whoswho",
+            "certificate_hash": "c12feaaff9ee95301f36c5d94845f5865b852fcb"
+          }
+        },
+        {
+          "client_id": "563686340142-rqsrq4qml5sqr4s6lpg4bpi78ude7qim.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
       "api_key": [
         {
           "current_key": "AIzaSyD-IAV4bj4-hk86MHE_Gj_SF9RvIcVhd7I"
@@ -20,7 +65,12 @@
       ],
       "services": {
         "appinvite_service": {
-          "other_platform_oauth_client": []
+          "other_platform_oauth_client": [
+            {
+              "client_id": "563686340142-rqsrq4qml5sqr4s6lpg4bpi78ude7qim.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
         }
       }
     }

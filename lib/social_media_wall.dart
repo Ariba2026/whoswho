@@ -10,8 +10,11 @@ import 'advertising_screen.dart';
 import 'directory_models.dart';
 
 class SocialMediaWall extends StatelessWidget {
-  final void Function(Professional professional)? onProfessionalTap;
-  final void Function(Business business)? onBusinessTap;
+  final void Function(BuildContext context, Professional professional)?
+  onProfessionalTap;
+
+  final void Function(BuildContext context, Business business)?
+  onBusinessTap;
 
   const SocialMediaWall({
     super.key,
@@ -509,7 +512,7 @@ class SocialMediaWall extends StatelessWidget {
           .collection('publicProfiles')
           .where('accountType', isEqualTo: 'Professional')
           .limit(5)
-          .get(),
+          .get(const GetOptions(source: Source.server)),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -569,7 +572,7 @@ class SocialMediaWall extends StatelessWidget {
                   ),
                 );
 
-                onProfessionalTap?.call(professional);
+                onProfessionalTap?.call(context, professional);
               },
             );
           }).toList(),
@@ -584,7 +587,7 @@ class SocialMediaWall extends StatelessWidget {
           .collection('publicProfiles')
           .where('accountType', isEqualTo: 'Business')
           .limit(5)
-          .get(),
+          .get(const GetOptions(source: Source.server)),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -641,7 +644,7 @@ class SocialMediaWall extends StatelessWidget {
                     : 'Business',
               ),
               trailing: const Icon(Icons.chevron_right),
-              onTap: () => onBusinessTap?.call(business),
+              onTap: () => onBusinessTap?.call(context, business),
             );
           }).toList(),
         );

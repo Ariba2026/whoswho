@@ -1,14 +1,27 @@
 
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:cloud_firestore/cloud_firestore.dart';
+import 'google_auth_service.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'social_media_wall.dart';
+import 'directory_models.dart';
 
 class SignInScreen extends StatefulWidget {
-const SignInScreen({super.key});
+  final void Function(BuildContext context, Professional professional)?
+  onProfessionalTap;
 
-@override
-State<SignInScreen> createState() => _SignInScreenState();
+  final void Function(BuildContext context, Business business)?
+  onBusinessTap;
+
+  const SignInScreen({
+    super.key,
+    this.onProfessionalTap,
+    this.onBusinessTap,
+  });
+
+  @override
+  State<SignInScreen> createState() => _SignInScreenState();
 }
 
 class _SignInScreenState extends State<SignInScreen> {
@@ -114,10 +127,13 @@ await _saveAttemptData(emailKey);
 if (!mounted) return;
 
 Navigator.pushReplacement(
-context,
-MaterialPageRoute(
-builder: (context) => const SocialMediaWall(),
-),
+  context,
+  MaterialPageRoute(
+    builder: (context) => SocialMediaWall(
+      onProfessionalTap: widget.onProfessionalTap,
+      onBusinessTap: widget.onBusinessTap,
+    ),
+  ),
 );
 } on FirebaseAuthException catch (e) {
 String message;
@@ -187,6 +203,93 @@ _isLoading = false;
 });
 }
 }
+}
+
+Future<void> _signInWithGoogle() async {
+  if (_isLoading) return;
+
+  setState(() {
+    _isLoading = true;
+  });
+
+  try {
+    final result = await GoogleAuthService.signIn();
+    final user = result.user;
+
+    if (user == null) {
+      throw Exception('Google authentication returned no user.');
+    }
+
+    // Confirm that this is an existing WhosWho account.
+    final userDocument = await FirebaseFirestore.instance
+        .collection('users')
+        .doc(user.uid)
+        .get(const GetOptions(source: Source.server));
+
+    if (!userDocument.exists) {
+      await FirebaseAuth.instance.signOut();
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'This Google account is not registered in WhosWho yet. '
+                'Please use Create Account first.',
+          ),
+        ),
+      );
+      return;
+    }
+
+    if (!mounted) return;
+
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (context) => SocialMediaWall(
+          onProfessionalTap: widget.onProfessionalTap,
+          onBusinessTap: widget.onBusinessTap,
+        ),
+      ),
+    );
+  } on FirebaseAuthException catch (e) {
+    String message;
+
+    if (e.code == 'account-exists-with-different-credential') {
+      message =
+      'This email already has another sign-in method. '
+          'Please use your existing login method.';
+    } else if (e.code == 'popup-closed-by-user') {
+      message = 'Google sign-in was cancelled.';
+    } else {
+      message = e.message ?? 'Google sign-in failed. Please try again.';
+    }
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(content: Text(message)),
+    );
+  } catch (e) {
+    debugPrint('Google sign-in error: $e');
+
+    if (!mounted) return;
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(
+        content: Text(
+          'Google sign-in could not be completed. Please try again.',
+        ),
+      ),
+    );
+  } finally {
+    if (mounted) {
+      setState(() {
+        _isLoading = false;
+      });
+    }
+  }
 }
 
 Future<void> _resetPassword() async {
@@ -344,6 +447,26 @@ strokeWidth: 2,
 style: TextStyle(fontSize: 16),
 ),
 ),
+  const SizedBox(height: 12),
+
+  OutlinedButton.icon(
+    onPressed: _isLoading ? null : _signInWithGoogle,
+    icon: const Text(
+      'G',
+      style: TextStyle(
+        fontSize: 22,
+        fontWeight: FontWeight.bold,
+        color: Color(0xFF4285F4),
+      ),
+    ),
+    label: const Text(
+      'Continue with Google',
+      style: TextStyle(fontSize: 16),
+    ),
+    style: OutlinedButton.styleFrom(
+      minimumSize: const Size(double.infinity, 50),
+    ),
+  ),
 ],
 ),
 ),

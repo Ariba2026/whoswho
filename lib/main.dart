@@ -9,10 +9,12 @@ import 'package:url_launcher/url_launcher.dart';
 import 'business_profile_screen.dart';
 import 'social_media_wall.dart';
 import 'sign_in_screen.dart';
+import 'google_auth_service.dart';
 import 'directory_models.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:in_app_update/in_app_update.dart';
 import 'dart:async';
+import 'favourites_screen.dart';
 
 // Shared singular/plural normalization for WhosWho searches.
 String normalizeSearchWord(String word) {
@@ -305,9 +307,67 @@ class _WelcomePageState extends State<WelcomePage> {
                 ),
               ),
 
-              const SizedBox(height: 38),
+              const SizedBox(height: 24),
 
-              // Search box
+// My Favourites button
+              Card(
+                elevation: 2,
+                margin: const EdgeInsets.symmetric(horizontal: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.favorite,
+                    color: Colors.red,
+                    size: 28,
+                  ),
+                  title: const Text(
+                    'My Favourites',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  subtitle: const Text(
+                    'View your saved professionals and businesses',
+                  ),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 17),
+                  onTap: () {
+                    Navigator.push<void>(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (context) => FavouritesScreen(
+                          onProfessionalTap: (professional) async {
+                            await Navigator.push<void>(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) => ProfessionalProfileScreen(
+                                  professional: professional,
+                                ),
+                              ),
+                            );
+                          },
+                          onBusinessTap: (business) async {
+                            await Navigator.push<void>(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) => BusinessProfileScreen(
+                                  business: business,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
+
+              const SizedBox(height: 24),
+
+// Search box
 
               TextField(
                 controller: _searchController,
@@ -434,7 +494,28 @@ class _WelcomePageState extends State<WelcomePage> {
                   Navigator.push(
                     context,
                     MaterialPageRoute(
-                      builder: (context) => const SignInScreen(),
+                      builder: (context) => SignInScreen(
+                        onProfessionalTap: (screenContext, professional) {
+                          Navigator.push(
+                            screenContext,
+                            MaterialPageRoute(
+                              builder: (_) => ProfessionalProfileScreen(
+                                professional: professional,
+                              ),
+                            ),
+                          );
+                        },
+                        onBusinessTap: (screenContext, business) {
+                          Navigator.push(
+                            screenContext,
+                            MaterialPageRoute(
+                              builder: (_) => BusinessProfileScreen(
+                                business: business,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
                     ),
                   );
                 },
@@ -3474,9 +3555,9 @@ class AuthGate extends StatelessWidget {
 
         if (snapshot.hasData) {
           return SocialMediaWall(
-            onProfessionalTap: (professional) {
+            onProfessionalTap: (screenContext, professional) {
               Navigator.push(
-                context,
+                screenContext,
                 MaterialPageRoute(
                   builder: (_) => ProfessionalProfileScreen(
                     professional: professional,
@@ -3484,9 +3565,9 @@ class AuthGate extends StatelessWidget {
                 ),
               );
             },
-            onBusinessTap: (business) {
+            onBusinessTap: (screenContext, business) {
               Navigator.push(
-                context,
+                screenContext,
                 MaterialPageRoute(
                   builder: (_) => BusinessProfileScreen(
                     business: business,
