@@ -540,7 +540,9 @@ async function main() {
   let professionalCount = 0;
   let businessCount = 0;
 
-  const sitemapEntries = [];
+  const sitemapEntries = [
+  `<url><loc>${xmlEscape(BASE_URL + "/")}</loc></url>`
+];
 
   for (const document of documents) {
     const profile = buildProfile(document);

@@ -309,63 +309,6 @@ class _WelcomePageState extends State<WelcomePage> {
 
               const SizedBox(height: 24),
 
-// My Favourites button
-              Card(
-                elevation: 2,
-                margin: const EdgeInsets.symmetric(horizontal: 12),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
-                ),
-                child: ListTile(
-                  leading: const Icon(
-                    Icons.favorite,
-                    color: Colors.red,
-                    size: 28,
-                  ),
-                  title: const Text(
-                    'My Favourites',
-                    style: TextStyle(
-                      fontWeight: FontWeight.bold,
-                      fontSize: 16,
-                    ),
-                  ),
-                  subtitle: const Text(
-                    'View your saved professionals and businesses',
-                  ),
-                  trailing: const Icon(Icons.arrow_forward_ios, size: 17),
-                  onTap: () {
-                    Navigator.push<void>(
-                      context,
-                      MaterialPageRoute<void>(
-                        builder: (context) => FavouritesScreen(
-                          onProfessionalTap: (professional) async {
-                            await Navigator.push<void>(
-                              context,
-                              MaterialPageRoute<void>(
-                                builder: (_) => ProfessionalProfileScreen(
-                                  professional: professional,
-                                ),
-                              ),
-                            );
-                          },
-                          onBusinessTap: (business) async {
-                            await Navigator.push<void>(
-                              context,
-                              MaterialPageRoute<void>(
-                                builder: (_) => BusinessProfileScreen(
-                                  business: business,
-                                ),
-                              ),
-                            );
-                          },
-                        ),
-                      ),
-                    );
-                  },
-                ),
-              ),
-
-              const SizedBox(height: 24),
 
 // Search box
 
@@ -468,6 +411,62 @@ class _WelcomePageState extends State<WelcomePage> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                   ),
+                ),
+              ),
+
+              // My Favourites button
+              Card(
+                elevation: 2,
+                margin: const EdgeInsets.symmetric(horizontal: 12),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.favorite,
+                    color: Colors.red,
+                    size: 28,
+                  ),
+                  title: const Text(
+                    'My Favourites',
+                    style: TextStyle(
+                      fontWeight: FontWeight.bold,
+                      fontSize: 16,
+                    ),
+                  ),
+                  subtitle: const Text(
+                    'View your saved professionals and businesses',
+                  ),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 17),
+                  onTap: () {
+                    Navigator.push<void>(
+                      context,
+                      MaterialPageRoute<void>(
+                        builder: (context) => FavouritesScreen(
+                          onProfessionalTap: (professional) async {
+                            await Navigator.push<void>(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) => ProfessionalProfileScreen(
+                                  professional: professional,
+                                ),
+                              ),
+                            );
+                          },
+                          onBusinessTap: (business) async {
+                            await Navigator.push<void>(
+                              context,
+                              MaterialPageRoute<void>(
+                                builder: (_) => BusinessProfileScreen(
+                                  business: business,
+                                ),
+                              ),
+                            );
+                          },
+                        ),
+                      ),
+                    );
+                  },
                 ),
               ),
 
@@ -3262,6 +3261,126 @@ confirmPassword.isEmpty) {
     }
   }
 
+  Future<void> _createAccountWithGoogle() async {
+    if (_isLoading) return;
+
+    setState(() {
+      _isLoading = true;
+    });
+
+    try {
+      final result = await GoogleAuthService.signIn();
+      final user = result.user;
+
+      if (user == null) {
+        throw Exception('Google authentication returned no user.');
+      }
+
+      final userRef = FirebaseFirestore.instance
+          .collection('users')
+          .doc(user.uid);
+
+      final existingUser = await userRef.get(
+        const GetOptions(source: Source.server),
+      );
+
+      if (existingUser.exists) {
+        await FirebaseAuth.instance.signOut();
+
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'This Google account is already registered. '
+                  'Please use Sign In instead.',
+            ),
+          ),
+        );
+        return;
+      }
+
+      final enteredName = _fullNameController.text.trim();
+      final googleName = user.displayName?.trim() ?? '';
+
+      final accountName = enteredName.isNotEmpty
+          ? enteredName
+          : (_accountType == 'professional' ? googleName : '');
+
+      if (accountName.isEmpty) {
+        await FirebaseAuth.instance.signOut();
+
+        if (!mounted) return;
+
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              _accountType == 'business'
+                  ? 'Please enter your business name first.'
+                  : 'Please enter your full name first.',
+            ),
+          ),
+        );
+        return;
+      }
+
+      await userRef.set({
+        'email': user.email,
+        'fullName': accountName,
+        'accountType': _accountType,
+        'createdAt': FieldValue.serverTimestamp(),
+      });
+
+      await userRef.collection('notifications').add({
+        'title': 'Welcome to WhosWho',
+        'message':
+        'Welcome to WhosWho! Your account has been created successfully. '
+            'Discover professionals, find services, and connect with others.',
+        'createdAt': FieldValue.serverTimestamp(),
+        'isRead': false,
+        'type': 'welcome',
+      });
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Account created successfully.'),
+        ),
+      );
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+
+      final message =
+      e.code == 'account-exists-with-different-credential'
+          ? 'An account already exists with this email. '
+          'Please use your existing login method.'
+          : 'Google registration failed. Please try again.';
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(message)),
+      );
+    } catch (e) {
+      debugPrint('Google registration error: $e');
+
+      if (!mounted) return;
+
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Unable to create your account with Google. Please try again.',
+          ),
+        ),
+      );
+    } finally {
+      if (mounted) {
+        setState(() {
+          _isLoading = false;
+        });
+      }
+    }
+  }
+
   @override
   void dispose() {
     _emailController.dispose();
@@ -3399,6 +3518,28 @@ confirmPassword.isEmpty) {
                   'Create Account',
                   style: TextStyle(fontSize: 16),
                 ),
+              ),
+            ),
+            const SizedBox(height: 12),
+
+            OutlinedButton.icon(
+              onPressed: _isLoading
+                  ? null
+                  : _createAccountWithGoogle,
+              icon: const Text(
+                'G',
+                style: TextStyle(
+                  fontSize: 22,
+                  fontWeight: FontWeight.bold,
+                  color: Color(0xFF4285F4),
+                ),
+              ),
+              label: const Text(
+                'Continue with Google',
+                style: TextStyle(fontSize: 16),
+              ),
+              style: OutlinedButton.styleFrom(
+                minimumSize: const Size(double.infinity, 50),
               ),
             ),
           ],
